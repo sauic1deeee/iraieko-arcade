@@ -1,70 +1,84 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Miraieko Arcade</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Miraieko Arcade</title>
 <style>
-:root{color-scheme:dark;--ink:#f5edf7;--violet:#d9c0e6}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#100b13;color:var(--ink);font-family:Georgia,"Times New Roman",serif}
-body{min-height:100svh;display:grid;place-items:center;padding:12px}
-#game{width:min(1120px,100%);position:relative}
-#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#170f1b;box-shadow:0 18px 70px #0009;border:1px solid #725d7b}
-#art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
-.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.hotspot{position:absolute;border:0;background:transparent;border-radius:0;padding:0;cursor:pointer;outline-offset:-5px}
-.hotspot:focus-visible{outline:2px solid #f1d9ff}
-.hotspot:hover{background:linear-gradient(180deg,transparent,#d9c0e61a)}
-#dialogue{position:absolute;left:0;right:0;bottom:0;min-height:23%;padding:16px 22px 14px;background:linear-gradient(0deg,#100b13f2,#100b13d9 78%,transparent);display:flex;flex-direction:column;justify-content:flex-end}
-#speaker{font:700 11px system-ui,sans-serif;letter-spacing:.24em;color:var(--violet);text-transform:uppercase;margin-bottom:7px}
-#text{font-size:clamp(14px,2vw,21px);line-height:1.45;text-shadow:0 2px 5px #000}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#100b13;color:#f5edf7;font-family:Georgia,"Times New Roman",serif}body{overflow:hidden}
+#game{width:100%;height:100svh;display:grid;place-items:center;background:#100b13}
+#stage{position:relative;width:min(100vw,177.78vh);height:min(100svh,56.25vw);overflow:hidden;background:#17101a;isolation:isolate}
+#backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#art-layers{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#cashier-person{position:absolute;width:100%;height:112%;left:0;bottom:-8%;object-fit:contain;transform:translateY(5%);transform-origin:center bottom}
+#cashier-front{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#machine{position:absolute;left:50%;top:4%;height:78%;width:64%;transform:translateX(-50%);object-fit:contain}
+#handle-hit{position:absolute;left:51%;top:45%;width:16%;height:16%;transform:translate(-50%,-50%);border:0;background:transparent;border-radius:50%;cursor:pointer;pointer-events:auto}
+#handle-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transform-origin:50% 50%}
+#handle-hit.turning #handle-img{animation:turn .65s ease-in-out}
+@keyframes turn{to{transform:rotate(360deg)}}
+#hotspots{position:absolute;inset:0}
+.hotspot{position:absolute;border:0;background:transparent;padding:0;cursor:pointer}
+.hotspot:focus-visible,#handle-hit:focus-visible{outline:2px solid #f0d9ff}
+.hotspot:active{background:#d8bfe61c}
+#back{position:absolute;z-index:8;left:2%;top:2%;border:1px solid #bca8c5;background:#160f1bdc;color:#fff;padding:9px 12px;font:11px system-ui;letter-spacing:.12em;cursor:pointer}
+#location{position:absolute;z-index:8;right:2%;top:2%;font:10px system-ui;letter-spacing:.2em;text-shadow:0 1px 5px #000}
+#dialogue{position:absolute;z-index:7;left:0;right:0;bottom:0;min-height:23%;padding:18px 3% 16px;background:linear-gradient(0deg,#100b13f5,#100b13e8 78%,transparent);display:flex;flex-direction:column;justify-content:flex-end}
+#speaker{font:700 11px system-ui;letter-spacing:.23em;color:#d9c0e6;text-transform:uppercase;margin-bottom:7px}
+#text{font-size:clamp(14px,1.8vw,21px);line-height:1.45;text-shadow:0 2px 5px #000}
 #choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.choice{font:600 12px system-ui,sans-serif;letter-spacing:.04em;color:#f5edf7;background:#24182bdb;border:1px solid #9b7da9;padding:9px 13px;cursor:pointer}
-.choice:active{background:#594367}
-#back{position:absolute;top:12px;left:12px;z-index:5;background:#160f1bd9;border:1px solid #947da0;color:#f5edf7;padding:8px 12px;font:11px system-ui,sans-serif;letter-spacing:.12em;cursor:pointer;display:none}
-#hint{position:absolute;top:14px;right:16px;font:10px system-ui,sans-serif;letter-spacing:.18em;color:#f5edf7b8;text-shadow:0 1px 4px #000}
-@media(max-width:650px){
- body{padding:0;display:flex;align-items:center}
- #game{width:100%}
- #stage{aspect-ratio:9/16;max-height:100svh;border-left:0;border-right:0}
- #art{object-fit:cover}
- #dialogue{min-height:25%;padding:14px 14px max(14px,env(safe-area-inset-bottom))}
- #hint{font-size:8px}
+.choice{font:600 12px system-ui;letter-spacing:.04em;color:#f5edf7;background:#24182beF;border:1px solid #9b7da9;padding:10px 14px;cursor:pointer}
+.choice:disabled{opacity:.4}
+#overlay{position:absolute;z-index:9;inset:0;display:none;place-items:center;background:#09060bd9;padding:18px}
+#overlay.show{display:grid}
+#popup{width:min(420px,94%);max-height:80%;overflow:auto;background:#1a1220;border:1px solid #947da0;padding:18px;text-align:center}
+#popup img{max-width:80%;height:180px;object-fit:contain}
+#popup h2{font-size:22px;margin:8px}
+#popup p{font-size:14px;line-height:1.5;color:#d6c8dc}
+#popup button{margin:5px}
+@media(orientation:portrait){
+ #stage{width:100vw;height:100svh}
+ #back{top:max(12px,env(safe-area-inset-top))}
+ #location{top:max(16px,env(safe-area-inset-top))}
+ #dialogue{min-height:24%;padding:14px 4% max(14px,env(safe-area-inset-bottom))}
+ #machine{top:14%;height:65%;width:90%}
+ #handle-hit{left:55%;top:53%;width:23%;height:13%}
+ #cashier-person{height:105%;bottom:-10%;transform:translateY(8%) scale(1.05)}
 }
-</style>
-</head>
-<body>
-<div id="game"><main id="stage" aria-label="Miraieko Arcade visual novel">
-<img id="art" src="assets/Mirai-Panel-Menu.png" alt="Miraieko arcade interior">
-<div id="layers"></div><div id="hotspots"></div>
-<button id="back" onclick="returnToArcade()">← MAIN AREA</button>
-<div id="hint">MIRAIEKO · AFTER HOURS</div>
+</style></head><body><div id="game"><main id="stage">
+<img id="backdrop" src="assets/Mirai-Panel-Menu.png" alt="Miraieko arcade">
+<div id="art-layers"></div><div id="hotspots"></div>
+<button id="back" onclick="returnArcade()" hidden>← MAIN AREA</button><div id="location">MIRAIEKO · AFTER HOURS</div>
 <section id="dialogue"><div id="speaker">NARRATION</div><div id="text">The arcade is quiet tonight.</div><div id="choices"></div></section>
+<div id="overlay"><div id="popup"></div></div>
 </main></div>
 <script>
 const $=id=>document.getElementById(id);
-let scene="arcade";
-const lines={
- arcade:["NARRATION","The arcade is quiet tonight. The machines hum beneath the rain. Choose where to go."],
- gacha:["NARRATION","The capsule machine waits under the dim lights."],
- cashier:["MIRAI","Oh. A visitor. What do you need?"]
-};
-function say(s,t,choices=[]){$("speaker").textContent=s;$("text").textContent=t;$("choices").innerHTML="";choices.forEach(c=>{const b=document.createElement("button");b.className="choice";b.textContent=c.label;b.onclick=c.action;$("choices").appendChild(b)})}
-function hotspot(label,x,y,w,h,action){const b=document.createElement("button");b.className="hotspot";b.setAttribute("aria-label",label);b.title=label;b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;b.onclick=action;$("hotspots").appendChild(b)}
-function clear(){ $("hotspots").innerHTML="";$("layers").innerHTML=""}
-function enter(next){scene=next;clear();$("back").style.display="block";$("hint").textContent=next==="gacha"?"GASHAPON CORNER":"CASHIER COUNTER";
- if(next==="gacha"){
-  $("art").src="assets/Mirai-Panel-Menu.png";
-  const machine=document.createElement("img");machine.className="layer";machine.src="assets/gashapon-machine.png";machine.style.cssText="object-fit:contain;inset:2% 0 20%;width:100%;height:78%;";$("layers").appendChild(machine);
-  say("NARRATION","A lavender machine filled with capsules. The handle is deliberately left untouched for now.",[{label:"Look closer",action:()=>say("NARRATION","The capsules catch the light. Nothing else moves.")},{label:"Return to the arcade",action:returnToArcade}]);
- }else if(next==="cashier"){
-  $("art").src="assets/Mirai-Cashier-BG.png";
-  const person=document.createElement("img");person.className="layer";person.src="assets/cashier-sprite.png";person.style.cssText="object-fit:contain;inset:0 0 5%;height:95%;";$("layers").appendChild(person);
-  const front=document.createElement("img");front.className="layer";front.src="assets/Mirai-Cashier-Front.png";front.style.objectFit="cover";$("layers").appendChild(front);
-  say("MIRAI","Oh. A visitor. What do you need?",[{label:"Just looking around",action:()=>say("MIRAI","Then take your time. It gets quiet around here.")},{label:"Ask about the arcade",action:()=>say("MIRAI","The machines are open. The rest is up to you.")},{label:"Leave",action:returnToArcade}]);
- }
-}
-function returnToArcade(){scene="arcade";clear();$("art").src="assets/Mirai-Panel-Menu.png";$("back").style.display="none";$("hint").textContent="MIRAIEKO · AFTER HOURS";say("NARRATION","The arcade is quiet tonight. Choose where to go.");hotspot("Gashapon corner",70,20,29,72,()=>enter("gacha"));hotspot("Cashier counter",0,34,39,62,()=>enter("cashier"))}
-returnToArcade();
-</script>
-</body></html>
+const prizes=[
+{id:"cat",name:"Ribbon Cat Plushie",rarity:"Uncommon",value:30,img:"assets/prize-cat.png"},
+{id:"star",name:"Lavender Star Charm",rarity:"Rare",value:80,img:"assets/prize-star-charm.png"},
+{id:"ticket",name:"Mystery Receipt",rarity:"Common",value:10,img:"assets/prize-receipt.png"}
+];
+let save={coins:200,items:{cat:0,star:0,ticket:0},used:[]};
+try{const old=JSON.parse(localStorage.getItem("miraieko-save")||"{}");save={...save,...old,items:{...save.items,...(old.items||old.inventory||{})}};save.coins=Number.isFinite(save.coins)?save.coins:200}catch(e){}
+let busy=false,scene="arcade",lastPrize=null;
+function persist(){localStorage.setItem("miraieko-save",JSON.stringify(save))}
+function say(who,line,opts=[]){$("speaker").textContent=who;$("text").textContent=line;$("choices").innerHTML="";opts.forEach(o=>{let b=document.createElement("button");b.className="choice";b.textContent=o.label;b.disabled=!!o.disabled;b.onclick=o.run;$("choices").appendChild(b)})}
+function clearLayers(){$("art-layers").innerHTML="";$("hotspots").innerHTML=""}
+function hotspot(label,x,y,w,h,fn){let b=document.createElement("button");b.className="hotspot";b.setAttribute("aria-label",label);b.title=label;b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;b.onclick=fn;$("hotspots").appendChild(b)}
+function setScene(s){scene=s;clearLayers();$("back").hidden=s==="arcade";$("location").textContent=s==="arcade"?"MIRAIEKO · AFTER HOURS":s==="gacha"?"GASHAPON CORNER":"CASHIER COUNTER"}
+function arcade(){setScene("arcade");$("backdrop").src="assets/Mirai-Panel-Menu.png";say("NARRATION","Rain taps against the windows. The arcade is still open. Where would you like to go?",[{label:"Gashapon corner",run:()=>gacha()},{label:"Cashier counter",run:()=>cashier()},{label:"Check collection",run:()=>collection()}]);hotspot("Gashapon corner",64,15,34,72,gacha);hotspot("Cashier counter",0,28,40,58,cashier)}
+function gacha(){setScene("gacha");$("backdrop").src="assets/Mirai-Panel-Menu.png";
+let m=document.createElement("img");m.id="machine";m.src="assets/gashapon-machine.png";m.alt="Gashapon machine";$("art-layers").appendChild(m);
+let hit=document.createElement("button");hit.id="handle-hit";hit.setAttribute("aria-label","Turn gashapon handle");let hi=document.createElement("img");hi.id="handle-img";hi.src="assets/gashapon-handle.png";hi.alt="";hit.appendChild(hi);hit.onclick=pull;$("art-layers").appendChild(hit);
+say("NARRATION","A capsule machine filled with little prizes. Each turn costs 20 C. Tap the handle to use it.",[{label:"Check collection",run:collection},{label:"Back to the main area",run:arcade}])}
+function choosePrize(){let r=Math.random();return r<.55?prizes[0]:r<.82?prizes[2]:prizes[1]}
+async function pull(){if(busy)return;if(save.coins<20){say("MACHINE","The coin slot stays quiet. You need 20 C for a turn.",[{label:"Ask the cashier for help",run:cashier},{label:"Back",run:arcade}]);return}
+busy=true;save.coins-=20;persist();const hit=$("handle-hit");hit.classList.remove("turning");void hit.offsetWidth;hit.classList.add("turning");say("NARRATION","The handle turns. Something rolls inside the machine.");await new Promise(r=>setTimeout(r,720));hit.classList.remove("turning");lastPrize=choosePrize();save.items[lastPrize.id]=(save.items[lastPrize.id]||0)+1;persist();busy=false;showPrize(lastPrize)}
+function showPrize(p){$("overlay").classList.add("show");$("popup").innerHTML="";let img=document.createElement("img");img.src=p.img;img.alt=p.name;let tag=document.createElement("p");tag.textContent=p.rarity+" · "+p.value+" C resale value";let title=document.createElement("h2");title.textContent=p.name;let note=document.createElement("p");note.textContent="Added to your collection.";let btn=document.createElement("button");btn.className="choice";btn.textContent="Continue";btn.onclick=()=>{$("overlay").classList.remove("show");gacha()};$("popup").append(img,tag,title,note,btn)}
+function collection(){setScene("collection");$("backdrop").src="assets/Mirai-Panel-Menu.png";let total=prizes.reduce((a,p)=>a+(save.items[p.id]||0),0);say("COLLECTION",total+" prize(s) collected. Select a category to inspect your items.",prizes.map(p=>({label:p.name+" · "+(save.items[p.id]||0),run:()=>itemDetail(p)})).concat([{label:"Back to main area",run:arcade}]))}
+function itemDetail(p){let n=save.items[p.id]||0;say("COLLECTION",p.name+" · "+p.rarity+" · "+n+" owned · "+p.value+" C each.",[{label:"Return to collection",run:collection},{label:"Main area",run:arcade}])}
+function cashier(){setScene("cashier");$("backdrop").src="assets/Mirai-Cashier-BG.png";let person=document.createElement("img");person.id="cashier-person";person.src="assets/cashier-sprite.png";person.alt="Mirai";$("art-layers").appendChild(person);let front=document.createElement("img");front.id="cashier-front";front.src="assets/Mirai-Cashier-Front.png";front.alt="";$("art-layers").appendChild(front);say("MIRAI","Oh. A visitor. What do you need?",[{label:"Sell my prizes",run:sellMenu},{label:"Check my balance",run:()=>say("MIRAI","You have "+save.coins+" C.",cashierOptions())},{label:"Redeem a code",run:redeemMenu},{label:"Just visiting",run:()=>say("MIRAI","Then take your time. It gets quiet around here.",cashierOptions())},{label:"Leave",run:arcade}])}
+function cashierOptions(){return [{label:"Back to cashier options",run:cashier},{label:"Main area",run:arcade}]}
+function sellMenu(){let owned=prizes.filter(p=>(save.items[p.id]||0)>0);if(!owned.length){say("MIRAI","You don't have anything to sell yet.",cashierOptions());return}say("MIRAI","Choose an item to sell. I won't take anything unless you confirm.",owned.map(p=>({label:p.name+" × "+save.items[p.id]+" · "+p.value+" C",run:()=>confirmSale(p)})).concat([{label:"Back",run:cashier}]))}
+function confirmSale(p){let count=save.items[p.id]||0;say("MIRAI","Sell all "+count+" "+p.name+" for "+(count*p.value)+" C?",[{label:"Confirm sale",run:()=>{save.coins+=count*p.value;save.items[p.id]=0;persist();say("MIRAI","Done. Your balance is "+save.coins+" C.",cashierOptions())}},{label:"Keep them",run:sellMenu}])}
+function redeemMenu(){say("MIRAI","Enter a gift code using the code button below.",[{label:"Enter code",run:()=>{let code=prompt("Redemption code");if(!code){cashier();return}code=code.trim().toUpperCase();let valid=["EVE0101XD","FRIENDSUPPORT","ARCADEGIFT","PLEASEIMBROKE"];if(!valid.includes(code)){say("MIRAI","I don't recognize that code.",cashierOptions());return}if(save.used.includes(code)){say("MIRAI","You've already used that code.",cashierOptions());return}save.used.push(code);save.coins+=100;persist();say("MIRAI","100 C added. Spend it wisely.",cashierOptions())}} ,{label:"Back",run:cashier}])}
+function returnArcade(){if(scene==="arcade")return;arcade()}
+arcade();
+</script></body></html>
