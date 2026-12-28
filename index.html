@@ -1,53 +1,73 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Miraieko Arcade</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100b13"><title>Miraieko Arcade — Beta</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#100b13;color:#f5edf7;font-family:Georgia,"Times New Roman",serif}body{overflow:hidden}
-#game{width:100%;height:100svh;display:grid;place-items:center;background:#100b13}
-#stage{position:relative;width:min(100vw,177.78vh);height:min(100svh,56.25vw);overflow:hidden;background:#17101a;isolation:isolate}
-#backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#art-layers{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#cashier-person{position:absolute;width:100%;height:112%;left:0;bottom:-8%;object-fit:contain;transform:translateY(5%);transform-origin:center bottom}
-#cashier-front{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#machine{position:absolute;left:50%;top:4%;height:78%;width:64%;transform:translateX(-50%);object-fit:contain}
-#handle-hit{position:absolute;left:51%;top:45%;width:16%;height:16%;transform:translate(-50%,-50%);border:0;background:transparent;border-radius:50%;cursor:pointer;pointer-events:auto}
-#handle-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transform-origin:50% 50%}
-#handle-hit.turning #handle-img{animation:turn .65s ease-in-out}
-@keyframes turn{to{transform:rotate(360deg)}}
-#hotspots{position:absolute;inset:0}
-.hotspot{position:absolute;border:0;background:transparent;padding:0;cursor:pointer}
-.hotspot:focus-visible,#handle-hit:focus-visible{outline:2px solid #f0d9ff}
-.hotspot:active{background:#d8bfe61c}
-#back{position:absolute;z-index:8;left:2%;top:2%;border:1px solid #bca8c5;background:#160f1bdc;color:#fff;padding:9px 12px;font:11px system-ui;letter-spacing:.12em;cursor:pointer}
-#location{position:absolute;z-index:8;right:2%;top:2%;font:10px system-ui;letter-spacing:.2em;text-shadow:0 1px 5px #000}
-#dialogue{position:absolute;z-index:7;left:0;right:0;bottom:0;min-height:23%;padding:18px 3% 16px;background:linear-gradient(0deg,#100b13f5,#100b13e8 78%,transparent);display:flex;flex-direction:column;justify-content:flex-end}
-#speaker{font:700 11px system-ui;letter-spacing:.23em;color:#d9c0e6;text-transform:uppercase;margin-bottom:7px}
-#text{font-size:clamp(14px,1.8vw,21px);line-height:1.45;text-shadow:0 2px 5px #000}
-#choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.choice{font:600 12px system-ui;letter-spacing:.04em;color:#f5edf7;background:#24182beF;border:1px solid #9b7da9;padding:10px 14px;cursor:pointer}
-.choice:disabled{opacity:.4}
-#overlay{position:absolute;z-index:9;inset:0;display:none;place-items:center;background:#09060bd9;padding:18px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#100b13;color:#f5edf7;font-family:Georgia,"Times New Roman",serif}body{overflow:hidden}button{font:inherit}
+#stage{position:relative;width:100vw;height:100svh;overflow:hidden;background:#120d17;isolation:isolate}
+#backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#shade{position:absolute;inset:0;background:linear-gradient(90deg,#08060b44,transparent 50%,#08060b55);z-index:-1;pointer-events:none}
+#layers{position:absolute;inset:0;pointer-events:none}
+#cashier{position:absolute;left:50%;bottom:8%;height:82%;width:64%;transform:translateX(-50%);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 16px #10071580)}
+#counter{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#machine-wrap{position:absolute;left:50%;top:4%;height:75%;width:min(44vw,52vh);transform:translateX(-50%);pointer-events:none}
+#machine{width:100%;height:100%;object-fit:contain}
+#handle{position:absolute;left:50%;top:60%;width:29%;height:17%;transform:translate(-50%,-50%);border:0;padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#handle img{width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;pointer-events:none}
+#handle.turn img{animation:handleTurn .72s cubic-bezier(.3,.05,.2,1)}
+@keyframes handleTurn{0%{transform:rotate(0)}40%{transform:rotate(110deg)}75%{transform:rotate(300deg)}100%{transform:rotate(360deg)}}
+#coin-slot{position:absolute;left:75%;top:47%;width:16%;height:12%;border:0;background:transparent;pointer-events:auto;cursor:pointer}
+#coin{position:absolute;z-index:5;width:clamp(30px,6vw,64px);height:auto;left:50%;top:48%;opacity:0;transform:translate(-50%,-50%) scale(.7) rotate(-20deg);filter:drop-shadow(0 0 8px #f4ddff)}
+#coin.insert{animation:coinInsert .62s ease-in forwards}
+@keyframes coinInsert{0%{opacity:0;left:78%;top:49%;transform:translate(-50%,-50%) scale(.6) rotate(-20deg)}25%{opacity:1}70%{opacity:1;left:75%;top:49%;transform:translate(-50%,-50%) scale(1) rotate(160deg)}100%{opacity:0;left:73%;top:49%;transform:translate(-50%,-50%) scale(.2) rotate(320deg)}}
+#capsule{position:absolute;z-index:6;left:50%;top:67%;width:clamp(46px,8vw,90px);opacity:0;transform:translate(-50%,-50%) scale(.2);pointer-events:none}
+#capsule.drop{animation:capsuleDrop .65s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes capsuleDrop{0%{opacity:0;top:46%;transform:translate(-50%,-50%) scale(.15) rotate(0)}45%{opacity:1;top:63%;transform:translate(-50%,-50%) scale(1.1) rotate(130deg)}75%{top:69%;transform:translate(-50%,-50%) scale(.9) rotate(240deg)}100%{opacity:1;top:70%;transform:translate(-50%,-50%) scale(1) rotate(360deg)}}
+#capsule.open{animation:capsuleOpen .5s ease-out forwards}
+@keyframes capsuleOpen{0%{transform:translate(-50%,-50%) scale(1)}25%{transform:translate(-50%,-50%) scale(1.18) rotate(-9deg)}50%{transform:translate(-50%,-50%) scale(.94) rotate(9deg)}75%{transform:translate(-50%,-50%) scale(1.12) rotate(-5deg)}100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
+#prize-reveal{position:absolute;z-index:8;left:50%;top:45%;width:min(35vw,240px);height:min(35vw,240px);transform:translate(-50%,-50%) scale(.2);opacity:0;display:grid;place-items:center;pointer-events:none}
+#prize-reveal.show{animation:prizePop .65s cubic-bezier(.15,.8,.2,1) forwards}
+#prize-reveal:before{content:"";position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(circle,#fff7ffcc 0%,#e2baff80 24%,#b77cff30 48%,transparent 70%);filter:blur(9px);animation:bloom 1.8s ease-in-out infinite alternate}
+#prize-reveal img{position:relative;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 18px #0009)}
+@keyframes prizePop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-12deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.13) rotate(4deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes bloom{to{transform:scale(1.2);opacity:.65}}
+#scene-title{position:absolute;left:3%;top:4%;font:700 10px system-ui,sans-serif;letter-spacing:.24em;color:#f4e7fa;text-shadow:0 2px 8px #000}
+#dialogue{position:absolute;left:50%;bottom:3.5%;width:min(58%,760px);transform:translateX(-50%);z-index:10;text-align:center;padding:12px 18px 10px;background:linear-gradient(90deg,transparent,#100a16d9 15%,#100a16e8 85%,transparent);text-shadow:0 2px 6px #000}
+#speaker{font:700 10px system-ui,sans-serif;letter-spacing:.24em;color:#e5c9f2;margin-bottom:6px;text-transform:uppercase}
+#text{font-size:clamp(14px,1.6vw,20px);line-height:1.45}
+#choices{position:absolute;right:3%;top:50%;transform:translateY(-50%);z-index:11;display:flex;flex-direction:column;align-items:flex-end;gap:12px;width:min(27%,290px)}
+.choice{border:0;background:linear-gradient(90deg,transparent,#100a16c9 30%,#100a16d9);color:#f8effa;text-align:right;padding:8px 4px 8px 18px;font:600 clamp(12px,1.3vw,16px) system-ui,sans-serif;cursor:pointer;text-shadow:0 2px 6px #000;position:relative}
+.choice:after{content:"";position:absolute;right:0;bottom:2px;width:0;height:1px;background:#e4c4f4;transition:width .2s}
+.choice:hover:after,.choice:focus-visible:after{width:100%}
+#back{position:absolute;z-index:12;top:3%;right:3%;border:0;background:#100a16a8;color:#fff;padding:8px 12px;font:10px system-ui,sans-serif;letter-spacing:.15em;cursor:pointer}
+#wallet{position:absolute;z-index:12;left:3%;bottom:4%;font:12px system-ui,sans-serif;letter-spacing:.1em;color:#f2d9a4;text-shadow:0 2px 5px #000}
+#toast{position:absolute;z-index:20;left:50%;top:14%;transform:translateX(-50%);padding:8px 14px;color:#fff;background:#170f20dd;font:12px system-ui;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+#overlay{position:absolute;inset:0;z-index:15;display:none;place-items:center;background:#08050ac9}
 #overlay.show{display:grid}
-#popup{width:min(420px,94%);max-height:80%;overflow:auto;background:#1a1220;border:1px solid #947da0;padding:18px;text-align:center}
-#popup img{max-width:80%;height:180px;object-fit:contain}
-#popup h2{font-size:22px;margin:8px}
-#popup p{font-size:14px;line-height:1.5;color:#d6c8dc}
-#popup button{margin:5px}
-@media(orientation:portrait){
- #stage{width:100vw;height:100svh}
- #back{top:max(12px,env(safe-area-inset-top))}
- #location{top:max(16px,env(safe-area-inset-top))}
- #dialogue{min-height:24%;padding:14px 4% max(14px,env(safe-area-inset-bottom))}
- #machine{top:14%;height:65%;width:90%}
- #handle-hit{left:55%;top:53%;width:23%;height:13%}
- #cashier-person{height:105%;bottom:-10%;transform:translateY(8%) scale(1.05)}
+#reward{position:relative;text-align:center;width:min(80%,400px);padding:18px;background:radial-gradient(ellipse,#25152fe8,#100a16e8 70%);text-shadow:0 2px 6px #000}
+#reward img{height:clamp(120px,28vh,220px);max-width:90%;object-fit:contain;filter:drop-shadow(0 0 24px #e4baffaa)}
+#reward h2{font-size:clamp(18px,3vw,25px);margin:8px}
+#reward p{font:12px system-ui;color:#dfd0e8}
+#reward button{border:0;background:none;color:#f5e8fa;text-decoration:underline;padding:10px;cursor:pointer}
+@media(max-width:700px){
+ #machine-wrap{top:16%;height:57%;width:min(76vw,55vh)}
+ #handle{top:60%;width:30%;height:17%}
+ #coin-slot{top:47%;left:75%}
+ #cashier{height:73%;width:92%;bottom:12%}
+ #dialogue{width:94%;bottom:3%;padding:10px 10px 8px}
+ #choices{right:3%;top:37%;width:44%;gap:9px}
+ .choice{font-size:12px;padding:7px 3px 7px 10px}
+ #scene-title{top:2%;left:3%;font-size:9px}
+ #wallet{bottom:1.5%;font-size:11px}
+ #prize-reveal{width:48vw;height:48vw;top:44%}
 }
-</style></head><body><div id="game"><main id="stage">
-<img id="backdrop" src="assets/Mirai-Panel-Menu.png" alt="Miraieko arcade">
-<div id="art-layers"></div><div id="hotspots"></div>
-<button id="back" onclick="returnArcade()" hidden>← MAIN AREA</button><div id="location">MIRAIEKO · AFTER HOURS</div>
-<section id="dialogue"><div id="speaker">NARRATION</div><div id="text">The arcade is quiet tonight.</div><div id="choices"></div></section>
-<div id="overlay"><div id="popup"></div></div>
-</main></div>
+</style></head><body>
+<main id="stage">
+<img id="backdrop" src="assets/Mirai-Panel-Menu.png" alt=""><div id="shade"></div><div id="layers"></div>
+<div id="scene-title">MIRAIEKO · AFTER HOURS</div><button id="back" onclick="goArcade()" hidden>MAIN AREA</button>
+<div id="wallet">200 C</div><div id="toast"></div>
+<div id="dialogue"><div id="speaker">NARRATION</div><div id="text">The arcade is quiet tonight.</div></div><div id="choices"></div>
+<div id="overlay"><div id="reward"></div></div>
+</main>
 <script>
 const $=id=>document.getElementById(id);
 const prizes=[
@@ -55,30 +75,33 @@ const prizes=[
 {id:"star",name:"Lavender Star Charm",rarity:"Rare",value:80,img:"assets/prize-star-charm.png"},
 {id:"ticket",name:"Mystery Receipt",rarity:"Common",value:10,img:"assets/prize-receipt.png"}
 ];
-let save={coins:200,items:{cat:0,star:0,ticket:0},used:[]};
-try{const old=JSON.parse(localStorage.getItem("miraieko-save")||"{}");save={...save,...old,items:{...save.items,...(old.items||old.inventory||{})}};save.coins=Number.isFinite(save.coins)?save.coins:200}catch(e){}
-let busy=false,scene="arcade",lastPrize=null;
-function persist(){localStorage.setItem("miraieko-save",JSON.stringify(save))}
-function say(who,line,opts=[]){$("speaker").textContent=who;$("text").textContent=line;$("choices").innerHTML="";opts.forEach(o=>{let b=document.createElement("button");b.className="choice";b.textContent=o.label;b.disabled=!!o.disabled;b.onclick=o.run;$("choices").appendChild(b)})}
-function clearLayers(){$("art-layers").innerHTML="";$("hotspots").innerHTML=""}
-function hotspot(label,x,y,w,h,fn){let b=document.createElement("button");b.className="hotspot";b.setAttribute("aria-label",label);b.title=label;b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;b.onclick=fn;$("hotspots").appendChild(b)}
-function setScene(s){scene=s;clearLayers();$("back").hidden=s==="arcade";$("location").textContent=s==="arcade"?"MIRAIEKO · AFTER HOURS":s==="gacha"?"GASHAPON CORNER":"CASHIER COUNTER"}
-function arcade(){setScene("arcade");$("backdrop").src="assets/Mirai-Panel-Menu.png";say("NARRATION","Rain taps against the windows. The arcade is still open. Where would you like to go?",[{label:"Gashapon corner",run:()=>gacha()},{label:"Cashier counter",run:()=>cashier()},{label:"Check collection",run:()=>collection()}]);hotspot("Gashapon corner",64,15,34,72,gacha);hotspot("Cashier counter",0,28,40,58,cashier)}
-function gacha(){setScene("gacha");$("backdrop").src="assets/Mirai-Panel-Menu.png";
-let m=document.createElement("img");m.id="machine";m.src="assets/gashapon-machine.png";m.alt="Gashapon machine";$("art-layers").appendChild(m);
-let hit=document.createElement("button");hit.id="handle-hit";hit.setAttribute("aria-label","Turn gashapon handle");let hi=document.createElement("img");hi.id="handle-img";hi.src="assets/gashapon-handle.png";hi.alt="";hit.appendChild(hi);hit.onclick=pull;$("art-layers").appendChild(hit);
-say("NARRATION","A capsule machine filled with little prizes. Each turn costs 20 C. Tap the handle to use it.",[{label:"Check collection",run:collection},{label:"Back to the main area",run:arcade}])}
-function choosePrize(){let r=Math.random();return r<.55?prizes[0]:r<.82?prizes[2]:prizes[1]}
-async function pull(){if(busy)return;if(save.coins<20){say("MACHINE","The coin slot stays quiet. You need 20 C for a turn.",[{label:"Ask the cashier for help",run:cashier},{label:"Back",run:arcade}]);return}
-busy=true;save.coins-=20;persist();const hit=$("handle-hit");hit.classList.remove("turning");void hit.offsetWidth;hit.classList.add("turning");say("NARRATION","The handle turns. Something rolls inside the machine.");await new Promise(r=>setTimeout(r,720));hit.classList.remove("turning");lastPrize=choosePrize();save.items[lastPrize.id]=(save.items[lastPrize.id]||0)+1;persist();busy=false;showPrize(lastPrize)}
-function showPrize(p){$("overlay").classList.add("show");$("popup").innerHTML="";let img=document.createElement("img");img.src=p.img;img.alt=p.name;let tag=document.createElement("p");tag.textContent=p.rarity+" · "+p.value+" C resale value";let title=document.createElement("h2");title.textContent=p.name;let note=document.createElement("p");note.textContent="Added to your collection.";let btn=document.createElement("button");btn.className="choice";btn.textContent="Continue";btn.onclick=()=>{$("overlay").classList.remove("show");gacha()};$("popup").append(img,tag,title,note,btn)}
-function collection(){setScene("collection");$("backdrop").src="assets/Mirai-Panel-Menu.png";let total=prizes.reduce((a,p)=>a+(save.items[p.id]||0),0);say("COLLECTION",total+" prize(s) collected. Select a category to inspect your items.",prizes.map(p=>({label:p.name+" · "+(save.items[p.id]||0),run:()=>itemDetail(p)})).concat([{label:"Back to main area",run:arcade}]))}
-function itemDetail(p){let n=save.items[p.id]||0;say("COLLECTION",p.name+" · "+p.rarity+" · "+n+" owned · "+p.value+" C each.",[{label:"Return to collection",run:collection},{label:"Main area",run:arcade}])}
-function cashier(){setScene("cashier");$("backdrop").src="assets/Mirai-Cashier-BG.png";let person=document.createElement("img");person.id="cashier-person";person.src="assets/cashier-sprite.png";person.alt="Mirai";$("art-layers").appendChild(person);let front=document.createElement("img");front.id="cashier-front";front.src="assets/Mirai-Cashier-Front.png";front.alt="";$("art-layers").appendChild(front);say("MIRAI","Oh. A visitor. What do you need?",[{label:"Sell my prizes",run:sellMenu},{label:"Check my balance",run:()=>say("MIRAI","You have "+save.coins+" C.",cashierOptions())},{label:"Redeem a code",run:redeemMenu},{label:"Just visiting",run:()=>say("MIRAI","Then take your time. It gets quiet around here.",cashierOptions())},{label:"Leave",run:arcade}])}
-function cashierOptions(){return [{label:"Back to cashier options",run:cashier},{label:"Main area",run:arcade}]}
-function sellMenu(){let owned=prizes.filter(p=>(save.items[p.id]||0)>0);if(!owned.length){say("MIRAI","You don't have anything to sell yet.",cashierOptions());return}say("MIRAI","Choose an item to sell. I won't take anything unless you confirm.",owned.map(p=>({label:p.name+" × "+save.items[p.id]+" · "+p.value+" C",run:()=>confirmSale(p)})).concat([{label:"Back",run:cashier}]))}
-function confirmSale(p){let count=save.items[p.id]||0;say("MIRAI","Sell all "+count+" "+p.name+" for "+(count*p.value)+" C?",[{label:"Confirm sale",run:()=>{save.coins+=count*p.value;save.items[p.id]=0;persist();say("MIRAI","Done. Your balance is "+save.coins+" C.",cashierOptions())}},{label:"Keep them",run:sellMenu}])}
-function redeemMenu(){say("MIRAI","Enter a gift code using the code button below.",[{label:"Enter code",run:()=>{let code=prompt("Redemption code");if(!code){cashier();return}code=code.trim().toUpperCase();let valid=["EVE0101XD","FRIENDSUPPORT","ARCADEGIFT","PLEASEIMBROKE"];if(!valid.includes(code)){say("MIRAI","I don't recognize that code.",cashierOptions());return}if(save.used.includes(code)){say("MIRAI","You've already used that code.",cashierOptions());return}save.used.push(code);save.coins+=100;persist();say("MIRAI","100 C added. Spend it wisely.",cashierOptions())}} ,{label:"Back",run:cashier}])}
-function returnArcade(){if(scene==="arcade")return;arcade()}
-arcade();
+const capsules=Array.from({length:20},(_,i)=>"assets/capsule-"+String(i+1).padStart(2,"0")+".png");
+let data={coins:200,items:{cat:0,star:0,ticket:0},used:[]};
+try{let old=JSON.parse(localStorage.getItem("miraieko-save")||"{}");data={...data,...old,items:{...data.items,...(old.items||old.inventory||{})}}}catch(e){}
+let scene="arcade",busy=false,prizeNow=null;
+function save(){localStorage.setItem("miraieko-save",JSON.stringify(data));$("wallet").textContent=data.coins+" C"}
+function say(w,t){$("speaker").textContent=w;$("text").textContent=t}
+function choices(list){$("choices").innerHTML="";list.forEach(x=>{let b=document.createElement("button");b.className="choice";b.textContent=x.label;b.onclick=x.run;$("choices").appendChild(b)})}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1500)}
+function clearLayers(){$("layers").innerHTML="";$("choices").innerHTML=""}
+function title(t){$("scene-title").textContent=t;$("back").hidden=t==="MIRAIEKO · AFTER HOURS"}
+function goArcade(){if(busy)return;scene="arcade";clearLayers();$("backdrop").src="assets/Mirai-Panel-Menu.png";title("MIRAIEKO · AFTER HOURS");say("NARRATION","The arcade is still open. Where would you like to go?");choices([{label:"GASHAPON CORNER  →",run:goGacha},{label:"CASHIER COUNTER  →",run:goCashier},{label:"COLLECTION  →",run:goCollection}]);save()}
+function goGacha(){if(busy)return;scene="gacha";clearLayers();$("backdrop").src="assets/Mirai-Panel-Menu.png";title("GASHAPON CORNER");let wrap=document.createElement("div");wrap.id="machine-wrap";let m=document.createElement("img");m.id="machine";m.src="assets/gashapon-machine.png";wrap.appendChild(m);
+let h=document.createElement("button");h.id="handle";h.setAttribute("aria-label","Turn handle");let hi=document.createElement("img");hi.src="assets/gashapon-handle.png";h.appendChild(hi);h.onclick=turnHandle;wrap.appendChild(h);
+let slot=document.createElement("button");slot.id="coin-slot";slot.setAttribute("aria-label","Insert 20 C");slot.onclick=insertCoin;wrap.appendChild(slot);
+let coin=document.createElement("div");coin.id="coin";coin.textContent="20 C";coin.style.cssText="border:2px solid #e6c9f4;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;background:radial-gradient(circle,#e9d6f3,#987ca8);color:#281a30;font:700 10px system-ui";wrap.appendChild(coin);
+let cap=document.createElement("img");cap.id="capsule";cap.src=capsules[0];wrap.appendChild(cap);
+$("layers").appendChild(wrap);
+say("NARRATION","Insert a coin to begin. Each play costs 20 C.");choices([{label:"COLLECTION  →",run:goCollection},{label:"BACK TO MAIN AREA",run:goArcade}]);save()}
+async function insertCoin(){if(busy)return;if(data.coins<20){say("MACHINE","You need 20 C for a turn. Visit the cashier if you're short.");choices([{label:"CASHIER COUNTER  →",run:goCashier},{label:"BACK",run:goArcade}]);return}
+busy=true;data.coins-=20;save();let c=$("coin");c.classList.remove("insert");void c.offsetWidth;c.classList.add("insert");say("MACHINE","Coin accepted.");await wait(650);busy=false;turnHandle(true)}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function turnHandle(fromCoin=false){if(busy)return;if(!fromCoin){say("MACHINE","Insert a coin first.");return}busy=true;let h=$("handle");h.classList.remove("turn");void h.offsetWidth;h.classList.add("turn");say("NARRATION","The handle rolls forward. Something rattles inside.");await wait(740);h.classList.remove("turn");let cap=$("capsule");cap.src=capsules[Math.floor(Math.random()*capsules.length)];cap.classList.remove("drop","open");void cap.offsetWidth;cap.classList.add("drop");say("NARRATION","A capsule drops into the tray.");await wait(700);cap.classList.remove("drop");cap.classList.add("open");say("NARRATION","The capsule shakes... and pops open.");await wait(420);prizeNow=pickPrize();data.items[prizeNow.id]=(data.items[prizeNow.id]||0)+1;save();let rev=document.createElement("div");rev.id="prize-reveal";let pi=document.createElement("img");pi.src=prizeNow.img;pi.alt=prizeNow.name;rev.appendChild(pi);$("layers").appendChild(rev);rev.classList.add("show");say("NARRATION","A new prize! It has been added to your collection.");choices([{label:"TAKE ANOTHER TURN  ·  20 C",run:()=>{rev.remove();busy=false;goGacha()}},{label:"VIEW COLLECTION",run:()=>{rev.remove();busy=false;goCollection()}},{label:"MAIN AREA",run:()=>{rev.remove();busy=false;goArcade()}}]);busy=false}
+function pickPrize(){let r=Math.random();return r<.55?prizes[0]:r<.82?prizes[2]:prizes[1]}
+function goCollection(){if(busy)return;scene="collection";clearLayers();$("backdrop").src="assets/Mirai-Panel-Menu.png";title("COLLECTION");let total=prizes.reduce((a,p)=>a+(data.items[p.id]||0),0);say("COLLECTION","You have collected "+total+" prize(s).");choices(prizes.map(p=>({label:p.name.toUpperCase()+"  ·  "+(data.items[p.id]||0),run:()=>{say("COLLECTION",p.name+" — "+p.rarity+". Owned: "+(data.items[p.id]||0)+". Resale value: "+p.value+" C.");choices([{label:"BACK TO COLLECTION",run:goCollection},{label:"MAIN AREA",run:goArcade}])}})).concat([{label:"MAIN AREA",run:goArcade}]))}
+function goCashier(){if(busy)return;scene="cashier";clearLayers();$("backdrop").src="assets/Mirai-Cashier-BG.png";title("CASHIER COUNTER");let person=document.createElement("img");person.id="cashier";person.src="assets/cashier-sprite.png";person.alt="Mirai";$("layers").appendChild(person);let front=document.createElement("img");front.id="counter";front.src="assets/Mirai-Cashier-Front.png";front.alt="";$("layers").appendChild(front);say("MIRAI","Welcome back. What can I do for you?");choices([{label:"SELL PRIZES",run:sellMenu},{label:"CHECK BALANCE",run:()=>{say("MIRAI","You have "+data.coins+" C.");cashierChoices()}},{label:"REDEEM CODE",run:redeem},{label:"JUST VISITING",run:()=>{say("MIRAI","Then don't stay out too late.");cashierChoices()}},{label:"MAIN AREA",run:goArcade}]);save()}
+function cashierChoices(){choices([{label:"BACK TO CASHIER",run:goCashier},{label:"MAIN AREA",run:goArcade}])}
+function sellMenu(){let owned=prizes.filter(p=>(data.items[p.id]||0)>0);if(!owned.length){say("MIRAI","Nothing to sell yet. Go try the machine.");cashierChoices();return}say("MIRAI","Choose the prize you want to sell.");choices(owned.map(p=>({label:p.name.toUpperCase()+" × "+data.items[p.id],run:()=>{let n=data.items[p.id],amount=n*p.value;say("MIRAI","Sell "+n+" for "+amount+" C?");choices([{label:"CONFIRM SALE",run:()=>{data.items[p.id]=0;data.coins+=amount;save();say("MIRAI","Done. "+amount+" C added to your wallet.");cashierChoices()}},{label:"CANCEL",run:sellMenu}])}})).concat([{label:"BACK",run:goCashier}]))}
+function redeem(){say("MIRAI","A gift code? Enter it below.");let code=prompt("Enter redemption code");if(!code){cashierChoices();return}code=code.trim().toUpperCase();let valid=["EVE0101XD","FRIENDSUPPORT","ARCADEGIFT","PLEASEIMBROKE"];if(!valid.includes(code)){say("MIRAI","That code isn't valid.");cashierChoices();return}if(data.used.includes(code)){say("MIRAI","You've already used that code.");cashierChoices();return}data.used.push(code);data.coins+=100;save();say("MIRAI","100 C added. Don't spend it all at once.");cashierChoices()}
+goArcade();
 </script></body></html>
